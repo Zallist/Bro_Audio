@@ -237,15 +237,19 @@ namespace Ami.BroAudio.Runtime
                     if (!double.IsNaN(dspEndTime) && dspTime > dspEndTime) // The queued player has started even if we were still telling it to wait
                         break;
 
+                    float playableSeconds = (endSample - startSample) / (float)sampleRate;
+                     // make sure we never queue more than half the audio's time to stop doubling up audio
+                    int queueLeadSamples = Mathf.RoundToInt(sampleRate * Mathf.Min(1f, playableSeconds * 0.5f));
+    
                     bool isTimeToQueue;
 
                     if (_pref.IsLoop(LoopType.Loop) || !hasFadeOut)
                     {
-                        isTimeToQueue = samplesToEnd <= sampleRate * 1.0;
+                        isTimeToQueue = samplesToEnd <= queueLeadSamples;
                     }
                     else if (_pref.IsLoop(LoopType.SeamlessLoop))
                     {
-                        isTimeToQueue = samplesToFadeOut <= sampleRate * 1.0;
+                        isTimeToQueue = samplesToFadeOut <= queueLeadSamples;
                     }
                     else
                     {
